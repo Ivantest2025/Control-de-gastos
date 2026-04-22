@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Mis Gastos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #f2f2f7; font-family: -apple-system, system-ui, sans-serif; }
+        .ios-card { background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body class="p-5 pt-12">
+
+    <div class="mb-6">
+        <h1 class="text-3xl font-bold text-gray-900">Mis Tarjetas</h1>
+        <p class="text-gray-500">Control de gastos diarios</p>
+    </div>
+
+    <div class="ios-card p-6 mb-6 bg-blue-600 text-white">
+        <span class="text-sm opacity-80">Total Gastado (Mes)</span>
+        <div class="text-4xl font-bold mt-1" id="totalDisplay">$0.00</div>
+    </div>
+
+    <div class="ios-card p-5 mb-6">
+        <h2 class="font-semibold mb-4 text-gray-700">Registrar Nuevo Gasto</h2>
+        <div class="space-y-3">
+            <input type="number" id="monto" placeholder="Monto ($)" class="w-full p-3 bg-gray-100 rounded-lg outline-none focus:ring-2 focus:ring-blue-500">
+            <input type="text" id="concepto" placeholder="Concepto (ej. Super, Gasolina)" class="w-full p-3 bg-gray-100 rounded-lg outline-none">
+            <button onclick="agregarGasto()" class="w-full bg-blue-600 text-white font-bold py-3 rounded-lg active:bg-blue-700 transition">Guardar Gasto</button>
+        </div>
+    </div>
+
+    <div class="ios-card p-5">
+        <h2 class="font-semibold mb-4 text-gray-700">Historial Reciente</h2>
+        <div id="listaGastos" class="space-y-3">
+            </div>
+    </div>
+
+    <script>
+        let gastos = JSON.parse(localStorage.getItem('mis_gastos')) || [];
+
+        function actualizarUI() {
+            const lista = document.getElementById('listaGastos');
+            const totalDisp = document.getElementById('totalDisplay');
+            lista.innerHTML = '';
+            let total = 0;
+
+            gastos.forEach((g, index) => {
+                total += parseFloat(g.monto);
+                lista.innerHTML += `
+                    <div class="flex justify-between items-center border-b pb-2">
+                        <div>
+                            <p class="font-medium text-gray-800">${g.concepto}</p>
+                            <p class="text-xs text-gray-400">${g.fecha}</p>
+                        </div>
+                        <span class="font-bold text-red-500">-$${g.monto}</span>
+                    </div>
+                `;
+            });
+
+            totalDisp.innerText = `$${total.toLocaleString('es-MX')}`;
+            localStorage.setItem('mis_gastos', JSON.stringify(gastos));
+        }
+
+        function agregarGasto() {
+            const monto = document.getElementById('monto').value;
+            const concepto = document.getElementById('concepto').value;
+            if(!monto || !concepto) return alert("Llena todos los campos");
+
+            const nuevoGasto = {
+                monto: monto,
+                concepto: concepto,
+                fecha: new Date().toLocaleDateString()
+            };
+
+            gastos.unshift(nuevoGasto);
+            document.getElementById('monto').value = '';
+            document.getElementById('concepto').value = '';
+            actualizarUI();
+        }
+
+        actualizarUI();
+    </script>
+</body>
+</html>
